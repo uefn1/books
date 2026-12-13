@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東野圭吾 読書チェックリスト</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--panel:#fff;--fg:#20242b;--muted:#687080;--line:#e2e5ea;--accent:#18794e}
+@media(prefers-color-scheme:dark){:root{--bg:#15181d;--panel:#20252c;--fg:#edf0f4;--muted:#a8b0bc;--line:#373e48;--accent:#58c58b}}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px 48px;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}main{max-width:850px;margin:auto}h1{font-size:clamp(1.4rem,4vw,2rem);margin:0 0 6px}.lead,.note{color:var(--muted)}.panel,.year{background:var(--panel);border:1px solid var(--line);border-radius:14px}.panel{padding:18px;margin:18px 0;position:sticky;top:8px;z-index:2}.summary{display:flex;justify-content:space-between;gap:12px}#count{font-size:1.3rem;font-weight:750}.track{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}#bar{height:100%;width:0;background:var(--accent)}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button,input{font:inherit}button{padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--fg);cursor:pointer}#search{width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg)}#list{display:grid;gap:12px}.year{overflow:hidden}.yearhead{display:flex;justify-content:space-between;padding:12px 16px;background:color-mix(in srgb,var(--panel) 88%,var(--accent))}.yearhead h2{font-size:1.05rem;margin:0}.muted{color:var(--muted);font-size:.9rem}.books{padding:8px 16px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:2px 18px}.book{display:flex;gap:10px;padding:7px 0;cursor:pointer}.book input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent);flex:none}.book input:checked+span{color:var(--muted);text-decoration:line-through}[hidden]{display:none!important}@media print{body{background:white;color:black;padding:0}.panel{position:static}.controls,#search{display:none}.year{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<h1>東野圭吾 読書チェックリスト</h1>
+<p class="lead">刊行年順の読書記録。チェック状態はこのブラウザーに自動保存されます。</p>
+<section class="panel" aria-label="読書進捗">
+<div class="summary"><strong>読書進捗</strong><span id="count">0 / 0 冊</span></div>
+<div class="track"><div id="bar"></div></div><div id="percent" class="muted">0% 読了</div>
+<div class="controls"><button id="all">表示中をすべてチェック</button><button id="none">表示中をすべて解除</button><button id="reset">全チェックをリセット</button><button onclick="print()">印刷</button></div>
+<input id="search" type="search" placeholder="作品名・刊行年で検索…" aria-label="作品名・刊行年で検索">
+</section>
+<section id="list" aria-label="作品一覧"></section>
+<p class="note">※収録作品は作成時点の整理リストです。完全な書誌目録ではなく、刊行年・収録形態などの確認が必要な項目を含みます。チェックデータは同じブラウザーの localStorage に保存されます。ブラウザーのデータ削除やプライベートブラウズでは保持されない場合があります。</p>
+</main>
+<script>
+const works=[["1985",["放課後"]],["1986",["卒業","白馬山荘殺人事件"]],["1987",["学生街の殺人","11文字の殺人"]],["1988",["魔球","ウインクで乾杯","浪花少年探偵団"]],["1989",["十字屋敷のピエロ","眠りの森","鳥人計画","殺人現場は雲の上","ブルータスの心臓"]],["1990",["探偵倶楽部","宿命","犯人のいない殺人の夜","仮面山荘殺人事件"]],["1991",["変身","回廊亭殺人事件","天使の耳"]],["1992",["ある閉ざされた雪の山荘で","美しき凶器"]],["1993",["同級生","分身","しのぶセンセにサヨナラ"]],["1994",["怪しい人びと","むかし僕が死んだ家","虹を操る少年"]],["1995",["パラレルワールド・ラブストーリー","あの頃ぼくらはアホでした","怪笑小説","天空の蜂"]],["1996",["名探偵の掟","どちらかが彼女を殺した","毒笑小説","悪意","名探偵の呪縛"]],["1998",["探偵ガリレオ","秘密"]],["1999",["私が彼を殺した","白夜行"]],["2000",["嘘をもうひとつだけ","予知夢"]],["2001",["片想い","超・殺人事件","サンタのおばさん"]],["2002",["レイクサイド","時生","ゲームの名は誘拐"]],["2003",["手紙","おれは非情勤","殺人の門"]],["2004",["幻夜","ちゃれんじ？","さまよう刃"]],["2005",["黒笑小説","容疑者Xの献身","さいえんす？"]],["2006",["夢はトリノをかけめぐる","赤い指","使命と魂のリミット"]],["2007",["たぶん最後の御挨拶","夜明けの街で","ダイイング・アイ"]],["2008",["流星の絆","聖女の救済","ガリレオの苦悩"]],["2009",["パラドックス13","新参者"]],["2010",["カッコウの卵は誰のもの","プラチナデータ","白銀ジャック"]],["2011",["あの頃の誰か","麒麟の翼","真夏の方程式","マスカレード・ホテル"]],["2012",["歪笑小説","ナミヤ雑貨店の奇蹟","虚像の道化師"]],["2013",["夢幻花","祈りの幕が下りる時","疾風ロンド"]],["2014",["虚ろな十字架","マスカレード・イブ"]],["2015",["ラプラスの魔女","禁断の魔術","人魚の眠る家"]],["2016",["危険なビーナス","恋のゴンドラ","雪煙チェイス"]],["2017",["素敵な日本人","マスカレード・ナイト"]],["2018",["魔力の胎動","沈黙のパレード"]],["2019",["希望の糸"]],["2020",["クスノキの番人","ブラック・ショーマンと名もなき町の殺人"]],["2021",["白鳥とコウモリ","透明な螺旋"]],["2022",["マスカレード・ゲーム"]],["2023",["魔女と過ごした七日間","あなたが誰かを殺した"]],["2024",["ブラック・ショーマンと覚醒する女たち","クスノキの女神","架空犯"]],["2025",["マスカレード・ライフ"]],["2026",["小さな故意の物語","永遠の記憶"]]];
+const KEY="higashino-reading-checklist-v1",all=works.flatMap(([year,titles])=>titles.map(title=>({year,title})));
+let checked=new Set();try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(v))checked=new Set(v.filter(x=>typeof x==="string"))}catch(e){}
+const list=document.getElementById("list"),search=document.getElementById("search");
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...checked]))}catch(e){alert("保存できませんでした。ブラウザーの保存設定をご確認ください。")}}
+function progress(){const n=all.filter(x=>checked.has(x.title)).length;document.getElementById("count").textContent=n+" / "+all.length+" 冊";document.getElementById("percent").textContent=Math.round(n/all.length*100)+"% 読了";document.getElementById("bar").style.width=(n/all.length*100)+"%";for(const s of list.querySelectorAll(".year")){const boxes=[...s.querySelectorAll("input")],visible=boxes.some(b=>!b.closest(".book").hidden);s.querySelector(".muted").textContent=boxes.filter(b=>b.checked).length+" / "+boxes.length+" 冊";s.hidden=!visible}}
+function render(){list.innerHTML="";for(const [year,titles] of works){const s=document.createElement("section");s.className="year";const h=document.createElement("header");h.className="yearhead";const t=document.createElement("h2");t.textContent=year+"年";const c=document.createElement("span");c.className="muted";h.append(t,c);const b=document.createElement("div");b.className="books";for(const title of titles){const label=document.createElement("label");label.className="book";const input=document.createElement("input");input.type="checkbox";input.checked=checked.has(title);input.addEventListener("change",()=>{input.checked?checked.add(title):checked.delete(title);save();progress()});const span=document.createElement("span");span.textContent=title;label.append(input,span);b.append(label)}s.append(h,b);list.append(s)}progress()}
+function filter(){const q=search.value.trim().toLocaleLowerCase();for(const s of list.querySelectorAll(".year")){const year=s.querySelector("h2").textContent;for(const label of s.querySelectorAll(".book"))label.hidden=!(label.textContent.toLocaleLowerCase().includes(q)||year.includes(q))}progress()}
+document.getElementById("all").onclick=()=>{for(const s of list.querySelectorAll(".year:not([hidden])"))for(const l of s.querySelectorAll(".book:not([hidden])"))checked.add(l.querySelector("span").textContent);save();render();filter()};
+document.getElementById("none").onclick=()=>{for(const s of list.querySelectorAll(".year:not([hidden])"))for(const l of s.querySelectorAll(".book:not([hidden])"))checked.delete(l.querySelector("span").textContent);save();render();filter()};
+document.getElementById("reset").onclick=()=>{if(confirm("すべてのチェックを解除します。よろしいですか？")){checked.clear();save();render();filter()}};
+search.addEventListener("input",filter);render();
+</script></body></html>
