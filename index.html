@@ -25,7 +25,7 @@
 <script>
 let works=[];
 let all=[];
-const KEY="higashino-reading-checklist-v1",all=works.flatMap(([year,titles])=>titles.map(title=>({year,title})));
+const KEY="higashino-reading-checklist-v1";
 let checked=new Set();try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(v))checked=new Set(v.filter(x=>typeof x==="string"))}catch(e){}
 const list=document.getElementById("list"),search=document.getElementById("search");
 function save(){try{localStorage.setItem(KEY,JSON.stringify([...checked]))}catch(e){alert("保存できませんでした。ブラウザーの保存設定をご確認ください。")}}
