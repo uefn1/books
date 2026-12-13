@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東野圭吾 読書チェックリスト</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--panel:#fff;--fg:#20242b;--muted:#687080;--line:#e2e5ea;--accent:#18794e}
+@media(prefers-color-scheme:dark){:root{--bg:#15181d;--panel:#20252c;--fg:#edf0f4;--muted:#a8b0bc;--line:#373e48;--accent:#58c58b}}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px 48px;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}main{max-width:850px;margin:auto}h1{font-size:clamp(1.4rem,4vw,2rem);margin:0 0 6px}.lead,.note{color:var(--muted)}.panel,.year{background:var(--panel);border:1px solid var(--line);border-radius:14px}.panel{padding:18px;margin:18px 0;position:sticky;top:8px;z-index:2}.summary{display:flex;justify-content:space-between;gap:12px}#count{font-size:1.3rem;font-weight:750}.track{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}#bar{height:100%;width:0;background:var(--accent)}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button,input{font:inherit}button{padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--fg);cursor:pointer}#search{width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg)}#list{display:grid;gap:12px}.year{overflow:hidden}.yearhead{display:flex;justify-content:space-between;padding:12px 16px;background:color-mix(in srgb,var(--panel) 88%,var(--accent))}.yearhead h2{font-size:1.05rem;margin:0}.muted{color:var(--muted);font-size:.9rem}.books{padding:8px 16px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:2px 18px}.book{display:flex;gap:10px;padding:7px 0;cursor:pointer}.book input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent);flex:none}.book input:checked+span{color:var(--muted);text-decoration:line-through}[hidden]{display:none!important}@media print{body{background:white;color:black;padding:0}.panel{position:static}.controls,#search{display:none}.year{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<h1>東野圭吾 読書チェックリスト</h1>
+<p class="lead">刊行年順の読書記録。チェック状態はこのブラウザーに自動保存されます。</p>
+<section class="panel" aria-label="読書進捗">
+<div class="summary"><strong>読書進捗</strong><span id="count">0 / 0 冊</span></div>
+<div class="track"><div id="bar"></div></div><div id="percent" class="muted">0% 読了</div>
+<div class="controls"><button id="all">表示中をすべてチェック</button><button id="none">表示中をすべて解除</button><button id="reset">全チェックをリセット</button><button onclick="print()">印刷</button></div>
+<input id="search" type="search" placeholder="作品名・刊行年で検索…" aria-label="作品名・刊行年で検索">
+</section>
+<section id="list" aria-label="作品一覧"></section>
+<p class="note">※収録作品は作成時点の整理リストです。完全な書誌目録ではなく、刊行年・収録形態などの確認が必要な項目を含みます。チェックデータは同じブラウザーの localStorage に保存されます。ブラウザーのデータ削除やプライベートブラウズでは保持されない場合があります。</p>
+</main>
+<script>
+let works=[];
+let all=[];
+const KEY="higashino-reading-checklist-v1",all=works.flatMap(([year,titles])=>titles.map(title=>({year,title})));
+let checked=new Set();try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(v))checked=new Set(v.filter(x=>typeof x==="string"))}catch(e){}
+const list=document.getElementById("list"),search=document.getElementById("search");
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...checked]))}catch(e){alert("保存できませんでした。ブラウザーの保存設定をご確認ください。")}}
+function progress(){const n=all.filter(x=>checked.has(x.title)).length;document.getElementById("count").textContent=n+" / "+all.length+" 冊";document.getElementById("percent").textContent=Math.round(n/all.length*100)+"% 読了";document.getElementById("bar").style.width=(n/all.length*100)+"%";for(const s of list.querySelectorAll(".year")){const boxes=[...s.querySelectorAll("input")],visible=boxes.some(b=>!b.closest(".book").hidden);s.querySelector(".muted").textContent=boxes.filter(b=>b.checked).length+" / "+boxes.length+" 冊";s.hidden=!visible}}
+function render(){list.innerHTML="";for(const [year,titles] of works){const s=document.createElement("section");s.className="year";const h=document.createElement("header");h.className="yearhead";const t=document.createElement("h2");t.textContent=year+"年";const c=document.createElement("span");c.className="muted";h.append(t,c);const b=document.createElement("div");b.className="books";for(const title of titles){const label=document.createElement("label");label.className="book";const input=document.createElement("input");input.type="checkbox";input.checked=checked.has(title);input.addEventListener("change",()=>{input.checked?checked.add(title):checked.delete(title);save();progress()});const span=document.createElement("span");span.textContent=title;label.append(input,span);b.append(label)}s.append(h,b);list.append(s)}progress()}
+function filter(){const q=search.value.trim().toLocaleLowerCase();for(const s of list.querySelectorAll(".year")){const year=s.querySelector("h2").textContent;for(const label of s.querySelectorAll(".book"))label.hidden=!(label.textContent.toLocaleLowerCase().includes(q)||year.includes(q))}progress()}
+document.getElementById("all").onclick=()=>{for(const s of list.querySelectorAll(".year:not([hidden])"))for(const l of s.querySelectorAll(".book:not([hidden])"))checked.add(l.querySelector("span").textContent);save();render();filter()};
+document.getElementById("none").onclick=()=>{for(const s of list.querySelectorAll(".year:not([hidden])"))for(const l of s.querySelectorAll(".book:not([hidden])"))checked.delete(l.querySelector("span").textContent);save();render();filter()};
+document.getElementById("reset").onclick=()=>{if(confirm("すべてのチェックを解除します。よろしいですか？")){checked.clear();save();render();filter()}};
+search.addEventListener("input",filter);
+fetch("./higashino_reading_checklist.json").then(r=>{if(!r.ok)throw new Error("作品データを読み込めません");return r.json()}).then(data=>{works=data.works.map(x=>[String(x.year),x.titles]);all=works.flatMap(([year,titles])=>titles.map(title=>({year,title})));render()}).catch(err=>{list.textContent="作品データの読み込みに失敗しました。JSONファイルの配置を確認してください。";console.error(err)});
+</script></body></html>
